@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gene's Lechon - Products</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/products.css">
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <div class="app-container">
+ <aside id="sidebar-placeholder"></aside>
+
+        <main class="main-content">
+            <header>
+                <div class="header-title">
+                    <h1>Product Management</h1>
+                    <p id="currentDate">Loading...</p>
+                </div>
+                
+                <div class="header-controls">
+                    <button class="btn-secondary" onclick="window.openCategoryModal()">
+                        <i class="fas fa-tags"></i> Add Category
+                    </button>
+                    <button class="btn-primary" onclick="window.openProductModal()">
+                        <i class="fas fa-plus"></i> Add Product
+                    </button>
+                </div>
+            </header>
+
+            <div class="products-grid" id="productsGrid">
+                </div>
+        </main>
+    </div>
+
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Product</h2>
+                <button class="close-modal" onclick="window.closeModal('productModal')">×</button>
+            </div>
+            
+            <form id="productForm" onsubmit="window.handleProductSubmit(event)">
+                <input type="hidden" id="editProductId">
+                
+                <div class="modal-body-split">
+                    <div class="image-section">
+                        <label>Product Image</label>
+                        
+                        <div class="img-toggle-container">
+                            <button type="button" class="img-toggle-btn active" id="btn-mode-file" onclick="window.toggleImageMode('file')">Upload File</button>
+                            <button type="button" class="img-toggle-btn" id="btn-mode-url" onclick="window.toggleImageMode('url')">Image URL</button>
+                        </div>
+
+                        <div class="image-upload-container" id="container-file">
+                            <div class="image-preview" id="imagePreviewFile">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Click to Upload</span>
+                            </div>
+                            <input type="file" id="productImageFile" accept="image/*" onchange="window.previewImageFromFile(this)">
+                        </div>
+
+                        <div class="image-url-container" id="container-url" style="display: none;">
+                            <div class="image-preview" id="imagePreviewUrl">
+                                <i class="fas fa-link"></i>
+                                <span>Preview will appear here</span>
+                            </div>
+                            <input type="text" id="productImageUrl" class="form-input" placeholder="Paste image link here..." oninput="window.previewImageFromUrl(this.value)" style="margin-top: 10px;">
+                        </div>
+
+                        <input type="hidden" id="finalImageSrc">
+                    </div>
+
+                    <div class="info-section">
+                        <div class="form-group">
+                            <label>Product Name <span class="req">*</span></label>
+                            <input type="text" id="prodName" class="form-input" placeholder="e.g. Whole Lechon" required>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label>Category <span class="req">*</span></label>
+                                <select id="prodCategory" class="form-input" required></select>
+                            </div>
+                            <div class="form-group half">
+                                <label>Price (₱) <span class="req">*</span></label>
+                                <input type="number" id="prodPrice" class="form-input" min="0" step="0.01" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="prodDesc" class="form-input" rows="2" placeholder="Short description..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="inventory-link-section">
+                    <div class="section-header-row">
+                        <div class="section-label">
+                            <i class="fas fa-boxes"></i> Inventory Deduction (Recipe)
+                        </div>
+                        <button type="button" class="btn-add-ing" onclick="window.addIngredientRow()">
+                            <i class="fas fa-plus"></i> Link Item
+                        </button>
+                    </div>
+                    
+                    <div class="recipe-labels">
+                        <span style="flex:1">Inventory Item to Deduct (1 Unit)</span>
+                        <span style="width:30px"></span>
+                    </div>
+
+                    <div id="ingredients-container">
+                        </div>
+
+                    <p class="section-note">
+                        * When sold, <b>1 unit</b> of each selected item will be automatically deducted from inventory.
+                    </p>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline" onclick="window.closeModal('productModal')">Cancel</button>
+                    <button type="submit" class="btn-primary" id="btnSaveProduct">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="categoryModal">
+        <div class="modal-content small-modal">
+            <div class="modal-header">
+                <h2>Add Category</h2>
+                <button class="close-modal" onclick="window.closeModal('categoryModal')">×</button>
+            </div>
+            <form id="categoryForm" onsubmit="window.handleCategorySubmit(event)">
+                <div class="form-group">
+                    <label>Category Name</label>
+                    <input type="text" id="catName" class="form-input" required placeholder="e.g. Main Course">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Color Code</label>
+                        <input type="color" id="catColor" class="form-input color-picker" value="#ff4e00">
+                    </div>
+                    <div class="form-group">
+                        <label>Icon (FontAwesome)</label>
+                        <input type="text" id="catIcon" class="form-input" placeholder="fa-utensils" value="fa-utensils">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline" onclick="window.closeModal('categoryModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="deleteModal">
+        <div class="modal-content center-content" style="max-width: 350px;">
+            <div class="icon-circle danger">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <h3>Delete Product?</h3>
+            <p>Are you sure you want to delete <b id="deleteProductName">this product</b>?</p>
+            <input type="hidden" id="deleteTargetId">
+            <div class="modal-footer center-footer">
+                <button class="btn-outline" onclick="window.closeModal('deleteModal')">Cancel</button>
+                <button class="btn-danger" onclick="window.confirmDelete()">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="logoutModal">
+        <div class="modal-content center-content" style="max-width: 350px;">
+            <div class="icon-circle danger">
+                <i class="fas fa-sign-out-alt"></i>
+            </div>
+            <h3>Sign Out?</h3>
+            <p>Are you sure you want to end your session?</p>
+            <div class="modal-footer center-footer">
+                <button class="btn-outline" onclick="window.closeModal('logoutModal')">Cancel</button>
+                <button class="btn-danger" onclick="window.location.href='index.html'">Logout</button>
+            </div>
+        </div>
+    </div>
+    <script type="module">
+        import { initSidebar } from './js/sidebar.js';
+        document.addEventListener('DOMContentLoaded', () => {
+            initSidebar();
+        });
+    </script>
+    <script type="module" src="js/products.js"></script>
+
+</body>
+</html>
